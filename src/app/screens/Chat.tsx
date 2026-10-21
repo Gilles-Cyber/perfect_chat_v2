@@ -10,7 +10,7 @@ import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../components/ui/dropdown-menu';
 import { MediaViewer } from '../components/MediaViewer';
-import { CallOverlay } from '../components/CallOverlay';
+import { useCall } from '../contexts/CallContext';
 import { AudioPlayer } from '../components/AudioPlayer';
 import { MessageActions } from '../components/MessageActions';
 import { GroupInfoSheet } from '../components/GroupSheets';
@@ -181,8 +181,7 @@ export function Chat() {
   const [actionMessage, setActionMessage] = useState<Message | null>(null);
   const [showGroupInfo, setShowGroupInfo] = useState(false);
   const [viewerMedia, setViewerMedia] = useState<{ url: string; type: 'image' | 'video' | 'audio' } | null>(null);
-  const [isCalling, setIsCalling] = useState(false);
-  const [isVideoCall, setIsVideoCall] = useState(false);
+  const { startCall } = useCall();
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
   const [isSummarizing, setIsSummarizing] = useState(false);
@@ -417,8 +416,13 @@ export function Chat() {
         </div>
 
         <div className="flex items-center gap-1 flex-shrink-0">
-          <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary-foreground/10" onClick={() => { setIsVideoCall(false); setIsCalling(true); }}><Phone className="h-5 w-5" /></Button>
-          <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary-foreground/10" onClick={() => { setIsVideoCall(true); setIsCalling(true); }}><Video className="h-5 w-5" /></Button>
+          {/* Calls are 1-to-1 only for now */}
+          {!isGroup && (
+            <>
+              <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary-foreground/10" onClick={() => startCall(conversation.id, false)} aria-label={t('callAudio')}><Phone className="h-5 w-5" /></Button>
+              <Button variant="ghost" size="icon" className="text-primary-foreground hover:bg-primary-foreground/10" onClick={() => startCall(conversation.id, true)} aria-label={t('callVideo')}><Video className="h-5 w-5" /></Button>
+            </>
+          )}
           <Button
             variant="ghost"
             size="icon"
@@ -689,14 +693,6 @@ export function Chat() {
         onClose={() => setViewerMedia(null)}
         mediaUrl={viewerMedia?.url || ''}
         mediaType={viewerMedia?.type || 'image'}
-      />
-
-      <CallOverlay
-        isOpen={isCalling}
-        onClose={() => setIsCalling(false)}
-        callerName={conversation.name}
-        callerAvatar={conversation.avatar}
-        isVideo={isVideoCall}
       />
     </div>
   );

@@ -4,6 +4,8 @@ import { Toaster } from 'sonner';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { ChatProvider } from './contexts/ChatContext';
 import { AuthProvider } from './contexts/AuthContext';
+import { CallProvider } from './contexts/CallContext';
+import { CallOverlay } from './components/CallOverlay';
 import { router } from './routes';
 
 export default function App() {
@@ -12,8 +14,12 @@ export default function App() {
       <LanguageProvider>
         <AuthProvider>
           <ChatProvider>
-            <RouterProvider router={router} />
-            <Toaster position="top-center" richColors />
+            <CallProvider>
+              <RouterProvider router={router} />
+              {/* Outside the router so incoming calls ring on any page */}
+              <CallOverlay />
+              <Toaster position="top-center" richColors />
+            </CallProvider>
           </ChatProvider>
         </AuthProvider>
       </LanguageProvider>
